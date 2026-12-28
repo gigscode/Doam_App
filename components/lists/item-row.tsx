@@ -116,6 +116,7 @@ export function ItemRow({
             ref={dragHandle.setActivatorNodeRef}
             {...dragHandle.attributes}
             {...dragHandle.listeners}
+            suppressHydrationWarning
             aria-label={`Reorder "${item.text}". Press space to pick up, use the arrow keys to move, space to drop.`}
             className="mt-0.5 inline-flex size-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none active:cursor-grabbing"
           >
