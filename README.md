@@ -50,8 +50,9 @@ In v0 previews, `NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL` is set automatically and
 ## What is included
 
 - **Accounts** — Supabase Auth email + password sessions stored in cookies and refreshed by
-  `proxy.ts` on every request. Sign-up, email confirmation, log-in, log-out, protected pages, and a
-  server-side session check on every API route.
+  `proxy.ts` on every request. Sign-up, email confirmation, log-in, log-out, protected pages, a
+  server-side session check on every API route, and a full account deletion screen (Settings gear
+  in the sidebar) that permanently removes all data via the Supabase Admin API.
 - **Password reset** — a recovery email from Supabase lands on `/auth/callback`, which exchanges the
   code, detects the recovery session and routes to `/reset-password`. Saving a new password signs
   every device out.
@@ -145,6 +146,7 @@ Defined in [`supabase/schema.sql`](./supabase/schema.sql):
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL. Required. |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon/public key. Required. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key. Required for account deletion. Find it in Supabase → Settings → API. Never expose this in the browser. |
 | `NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL` | Set by v0 in previews. Auth emails redirect here and v0 forwards to `/auth/callback`. Falls back to `<origin>/auth/callback`. |
 
 ## Known limits
@@ -152,8 +154,8 @@ Defined in [`supabase/schema.sql`](./supabase/schema.sql):
 - Two users editing the same list do not get live push updates; SWR revalidates on focus and
   navigation, or when they reload.
 - Sharing needs the other person to have a confirmed Do Am account already; there is no email invite
-  link.
-- The owner cannot leave their own list, and there is no account deletion screen yet.
+  link for people who have not signed up yet.
+- The owner cannot leave their own list. To remove a list you no longer want, delete it.
 - The CSP is shipped in report-only mode as a starter; tighten `script-src` with nonces before
   switching it to enforcing.
 - Email confirmation and password reset delivery use Supabase's built-in SMTP, which is rate-limited

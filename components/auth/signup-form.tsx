@@ -245,6 +245,24 @@ export function SignupForm({ configured }: { configured: boolean }) {
           Log in
         </Link>
       </p>
+
+      <p className="text-xs text-muted-foreground">
+        By creating an account you agree to our{' '}
+        <Link
+          href="/terms"
+          className="font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:decoration-4 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          Terms
+        </Link>{' '}
+        and{' '}
+        <Link
+          href="/privacy"
+          className="font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:decoration-4 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          Privacy Policy
+        </Link>
+        .
+      </p>
     </div>
   )
 }

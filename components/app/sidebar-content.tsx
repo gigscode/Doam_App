@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { CheckIcon, LogOutIcon, PlusIcon, XIcon } from 'lucide-react'
+import { CheckIcon, LogOutIcon, PlusIcon, Settings2Icon, XIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { CreateListDialog } from '@/components/app/create-list-dialog'
 import { Wordmark } from '@/components/brand/logo'
@@ -219,6 +219,13 @@ export function SidebarContent({ user, onNavigate, onClose }: SidebarContentProp
             {signingOut ? <Spinner data-icon="inline-start" /> : <LogOutIcon data-icon="inline-start" />}
             {signingOut ? 'Signing out...' : 'Log out'}
           </Button>
+          <Link
+            href="/app/account"
+            aria-label="Account settings"
+            className="inline-flex size-9 items-center justify-center rounded-xl border border-sidebar-border text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          >
+            <Settings2Icon className="size-4" />
+          </Link>
           <ThemeToggle className="size-9 rounded-xl border border-sidebar-border" />
         </div>
       </div>
