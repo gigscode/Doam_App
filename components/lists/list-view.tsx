@@ -137,11 +137,45 @@ export function ListView({ initialList, currentUser }: ListViewProps) {
   }
 
   async function handleAddItem(text: string, dueDate: string | null, dueTime: string | null) {
-    await apiFetch(`/api/lists/${list.id}/items`, {
-      method: 'POST',
-      json: { text, ...(dueDate ? { dueDate } : {}), ...(dueTime ? { dueTime } : {}) },
-    })
-    await refreshAll()
+    const tempId = `optimistic-${Date.now()}`
+    const optimisticItem: ItemDto = {
+      id: tempId,
+      listId: list.id,
+      text,
+      done: false,
+      dueDate,
+      dueTime,
+      sortOrder: list.items.filter((i) => !i.done).length,
+      completedAt: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    }
+
+    try {
+      await mutate(
+        async () => {
+          await apiFetch(`/api/lists/${list.id}/items`, {
+            method: 'POST',
+            json: { text, ...(dueDate ? { dueDate } : {}), ...(dueTime ? { dueTime } : {}) },
+          })
+          return apiFetch<ListPayload>(listKey)
+        },
+        {
+          optimisticData: {
+            list: {
+              ...list,
+              items: sortItemsForDisplay([...list.items, optimisticItem]),
+            },
+          },
+          rollbackOnError: true,
+          revalidate: false,
+          populateCache: true,
+        },
+      )
+      await mutateGlobal('/api/lists')
+    } catch (error) {
+      if (!leaveIfGone(error)) throw error
+    }
   }
 
   async function handleToggle(item: ItemDto) {

@@ -49,6 +49,7 @@ create table if not exists public.todo_item (
   text text not null check (char_length(text) between 1 and 200),
   done boolean not null default false,
   due_date date,
+  due_time time,
   sort_order double precision not null,
   completed_at timestamptz,
   created_by uuid not null references public.profiles (id),

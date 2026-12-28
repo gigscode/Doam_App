@@ -83,6 +83,7 @@ export function AddItemForm({ onAdd, autoFocus = false }: AddItemFormProps) {
       className="rounded-2xl border-2 border-border bg-card p-4 text-card-foreground sm:p-5"
     >
       <div className="flex flex-col gap-3">
+        {/* Row 1: text + date + submit */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
           <Field className="flex-1" data-invalid={Boolean(fieldErrors.text) || undefined}>
             <FieldLabel htmlFor="add-item-text" className="text-sm font-semibold">
@@ -135,29 +136,6 @@ export function AddItemForm({ onAdd, autoFocus = false }: AddItemFormProps) {
             ) : null}
           </Field>
 
-          {dueDate ? (
-            <Field className="sm:w-36" data-invalid={Boolean(fieldErrors.dueTime) || undefined}>
-              <FieldLabel htmlFor="add-item-time" className="text-sm font-semibold">
-                Reminder time
-              </FieldLabel>
-              <Input
-                id="add-item-time"
-                name="dueTime"
-                type="time"
-                value={dueTime}
-                onChange={(event) => setDueTime(event.target.value)}
-                aria-invalid={Boolean(fieldErrors.dueTime)}
-                aria-describedby={fieldErrors.dueTime ? 'add-item-time-error' : undefined}
-                className="h-11 rounded-xl px-3 text-base md:text-base"
-              />
-              {fieldErrors.dueTime ? (
-                <p id="add-item-time-error" role="alert" className="text-sm font-medium text-destructive">
-                  {fieldErrors.dueTime}
-                </p>
-              ) : null}
-            </Field>
-          ) : null}
-
           <Button
             type="submit"
             disabled={pending}
@@ -167,6 +145,30 @@ export function AddItemForm({ onAdd, autoFocus = false }: AddItemFormProps) {
             {pending ? 'Adding...' : 'Add item'}
           </Button>
         </div>
+
+        {/* Row 2: time picker — only visible after a date is selected */}
+        {dueDate ? (
+          <Field className="max-w-xs" data-invalid={Boolean(fieldErrors.dueTime) || undefined}>
+            <FieldLabel htmlFor="add-item-time" className="text-sm font-semibold">
+              Reminder time (optional)
+            </FieldLabel>
+            <Input
+              id="add-item-time"
+              name="dueTime"
+              type="time"
+              value={dueTime}
+              onChange={(event) => setDueTime(event.target.value)}
+              aria-invalid={Boolean(fieldErrors.dueTime)}
+              aria-describedby={fieldErrors.dueTime ? 'add-item-time-error' : undefined}
+              className="h-11 rounded-xl px-3 text-base md:text-base"
+            />
+            {fieldErrors.dueTime ? (
+              <p id="add-item-time-error" role="alert" className="text-sm font-medium text-destructive">
+                {fieldErrors.dueTime}
+              </p>
+            ) : null}
+          </Field>
+        ) : null}
 
         {formError ? (
           <p role="alert" className="text-sm font-medium text-destructive">
