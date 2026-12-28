@@ -1,10 +1,10 @@
 import { CalendarDaysIcon, CircleAlertIcon } from 'lucide-react'
-import { formatDueDate, formatOverdueDate, isOverdue } from '@/lib/dates'
+import { formatDueDate, formatDueTime, formatOverdueDate, isOverdue } from '@/lib/dates'
 import type { ItemDto } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 type DueChipProps = {
-  item: Pick<ItemDto, 'dueDate' | 'done'>
+  item: Pick<ItemDto, 'dueDate' | 'dueTime' | 'done'>
   today: string
   tone?: 'default' | 'onPrimary'
   className?: string
@@ -14,9 +14,11 @@ export function DueChip({ item, today, tone = 'default', className }: DueChipPro
   if (!item.dueDate) return null
 
   const overdue = isOverdue(item.dueDate, item.done, today)
-  const label = overdue
+  const dateLabel = overdue
     ? formatOverdueDate(item.dueDate, today)
     : formatDueDate(item.dueDate, today)
+  const timeLabel = formatDueTime(item.dueTime)
+  const label = timeLabel ? `${dateLabel} at ${timeLabel}` : dateLabel
 
   if (overdue) {
     return (

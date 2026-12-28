@@ -11,7 +11,7 @@ export async function POST(request: Request, { params }: RouteContext) {
     const { id } = await params
     await requireApiUser()
     const input = await readJson(request, createItemSchema)
-    const item = await addItem(id, { text: input.text, dueDate: input.dueDate ?? null })
+    const item = await addItem(id, { text: input.text, dueDate: input.dueDate ?? null, dueTime: input.dueTime ?? null })
     return NextResponse.json({ item }, { status: 201 })
   })
 }

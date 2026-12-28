@@ -30,6 +30,7 @@ import { NextThingCard } from '@/components/lists/next-thing-card'
 import { RenameListDialog } from '@/components/lists/rename-list-dialog'
 import { ShareDialog } from '@/components/lists/share-dialog'
 import { SortableItemRow } from '@/components/lists/sortable-item-row'
+import { ReminderPrompt } from '@/components/app/reminder-prompt'
 import { Button } from '@/components/ui/button'
 import {
   Empty,
@@ -39,6 +40,7 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty'
 import { Spinner } from '@/components/ui/spinner'
+import { useReminders } from '@/hooks/use-reminders'
 import { useToday } from '@/hooks/use-today'
 import { ApiError, apiFetch, errorMessage, fetcher } from '@/lib/client'
 import { sortItemsForDisplay } from '@/lib/item-order'
@@ -111,6 +113,8 @@ export function ListView({ initialList, currentUser }: ListViewProps) {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 
+  const { permission, requestPermission } = useReminders(list.items)
+
   const openItems = list.items.filter((item) => !item.done)
   const doneItems = list.items.filter((item) => item.done)
   const totalCount = list.items.length
@@ -132,10 +136,10 @@ export function ListView({ initialList, currentUser }: ListViewProps) {
     return false
   }
 
-  async function handleAddItem(text: string, dueDate: string | null) {
+  async function handleAddItem(text: string, dueDate: string | null, dueTime: string | null) {
     await apiFetch(`/api/lists/${list.id}/items`, {
       method: 'POST',
-      json: { text, ...(dueDate ? { dueDate } : {}) },
+      json: { text, ...(dueDate ? { dueDate } : {}), ...(dueTime ? { dueTime } : {}) },
     })
     await refreshAll()
   }
@@ -316,6 +320,7 @@ export function ListView({ initialList, currentUser }: ListViewProps) {
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-12">
+      <ReminderPrompt permission={permission} onAllow={requestPermission} />
       <ListHeader
         list={list}
         onShare={() => setShareOpen(true)}

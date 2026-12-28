@@ -63,6 +63,8 @@ type ItemRow = {
   done: boolean
   due_date?: string | null
   dueDate?: string | null
+  due_time?: string | null
+  dueTime?: string | null
   sort_order?: number
   sortOrder?: number
   completed_at?: string | null
@@ -120,6 +122,7 @@ function toItemDto(row: ItemRow): ItemDto {
     text: row.text,
     done: row.done,
     dueDate: row.due_date ?? row.dueDate ?? null,
+    dueTime: row.due_time ?? row.dueTime ?? null,
     sortOrder: Number(row.sort_order ?? row.sortOrder ?? 0),
     completedAt: rawCompletedAt ? iso(rawCompletedAt) : null,
     createdAt: iso(rawCreatedAt),
@@ -272,7 +275,7 @@ export async function removeMember(listId: string, targetUserId: string) {
   throw new AppError(500, 'Something went wrong on our side. Try again.')
 }
 
-export async function addItem(listId: string, input: { text: string; dueDate?: string | null }): Promise<ItemDto> {
+export async function addItem(listId: string, input: { text: string; dueDate?: string | null; dueTime?: string | null }): Promise<ItemDto> {
   assertListId(listId)
   const supabase = await createClient()
   const row = unwrap(
@@ -280,6 +283,7 @@ export async function addItem(listId: string, input: { text: string; dueDate?: s
       p_list_id: listId,
       p_text: input.text,
       p_due_date: input.dueDate ?? null,
+      p_due_time: input.dueTime ?? null,
     }),
   ) as ItemRow
   return toItemDto(row)
@@ -293,6 +297,7 @@ export async function updateItem(listId: string, itemId: string, patch: ItemPatc
   if (patch.text !== undefined) rpcPatch.text = patch.text
   if (patch.done !== undefined) rpcPatch.done = patch.done
   if (patch.dueDate !== undefined) rpcPatch.dueDate = patch.dueDate
+  if (patch.dueTime !== undefined) rpcPatch.dueTime = patch.dueTime
 
   const supabase = await createClient()
   const row = unwrap(

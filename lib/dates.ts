@@ -47,3 +47,24 @@ export function initials(name: string) {
   const last = words.length > 1 ? words[words.length - 1][0] ?? '' : ''
   return `${first}${last}`.toUpperCase()
 }
+
+/** Format a "HH:MM" time string to a human label like "2:30 PM". */
+export function formatDueTime(dueTime: string | null | undefined): string | null {
+  if (!dueTime) return null
+  const [hStr, mStr] = dueTime.split(':')
+  const h = Number(hStr)
+  const m = Number(mStr)
+  if (Number.isNaN(h) || Number.isNaN(m)) return null
+  const period = h >= 12 ? 'PM' : 'AM'
+  const hour = h % 12 === 0 ? 12 : h % 12
+  const min = String(m).padStart(2, '0')
+  return `${hour}:${min} ${period}`
+}
+
+/**
+ * Returns the ISO timestamp (YYYY-MM-DDTHH:MM) for a given date + time pair,
+ * using the viewer's local timezone. Used to schedule notifications.
+ */
+export function dueDateTimeISO(dueDate: string, dueTime: string): string {
+  return `${dueDate}T${dueTime}`
+}

@@ -71,12 +71,19 @@ export const dueDateSchema = z
   .refine(isRealDateString, 'Pick a valid due date.')
   .nullable()
 
+export const dueTimeSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{2}:\d{2}$/, 'Pick a valid time (HH:MM).')
+  .nullable()
+
 export const createListSchema = z.object({ name: listNameSchema })
 export const renameListSchema = z.object({ name: listNameSchema })
 
 export const createItemSchema = z.object({
   text: itemTextSchema,
   dueDate: dueDateSchema.optional(),
+  dueTime: dueTimeSchema.optional(),
 })
 
 export const updateItemSchema = z
@@ -84,6 +91,7 @@ export const updateItemSchema = z
     text: itemTextSchema.optional(),
     done: z.boolean().optional(),
     dueDate: dueDateSchema.optional(),
+    dueTime: dueTimeSchema.optional(),
   })
   .refine((value) => Object.values(value).some((entry) => entry !== undefined), {
     message: 'Nothing to update.',

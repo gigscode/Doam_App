@@ -6,6 +6,7 @@ export type ItemDto = {
   text: string
   done: boolean
   dueDate: string | null
+  dueTime: string | null
   sortOrder: number
   completedAt: string | null
   createdAt: string
