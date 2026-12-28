@@ -31,16 +31,18 @@ export function HowItWorks() {
 
         <ol className="mt-10 grid gap-8 sm:grid-cols-3 sm:gap-6 lg:mt-14 lg:gap-10">
           {steps.map((step, index) => (
-            <li key={step.title} className="flex flex-col gap-3 border-t-2 border-ink pt-5">
-              {/* Number badge with blur glow behind it */}
+            <li key={step.title} className="flex flex-col gap-3 border-t-2 border-border pt-5">
+              {/* Blob number badge */}
               <div className="relative w-fit">
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-xl bg-primary blur-md"
+                  className="absolute inset-0 bg-primary blur-md"
+                  style={{ borderRadius: '62% 38% 46% 54% / 60% 44% 56% 40%' }}
                 />
                 <span
                   aria-hidden="true"
-                  className="relative inline-flex size-12 items-center justify-center rounded-xl border-2 border-ink bg-primary font-display text-2xl font-extrabold text-ink"
+                  className="relative inline-flex size-12 items-center justify-center border-2 border-ink bg-primary font-display text-2xl font-extrabold text-ink"
+                  style={{ borderRadius: '62% 38% 46% 54% / 60% 44% 56% 40%' }}
                 >
                   {index + 1}
                 </span>
