@@ -8,6 +8,7 @@ function item(overrides: Partial<ItemDto> & Pick<ItemDto, 'id'>): ItemDto {
     text: overrides.id,
     done: false,
     dueDate: null,
+    dueTime: null,
     sortOrder: 0,
     completedAt: null,
     createdAt: '2026-12-01T10:00:00.000Z',
