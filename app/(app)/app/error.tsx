@@ -38,6 +38,7 @@ export default function AppError({
         <Button
           type="button"
           variant="outline"
+          nativeButton={false}
           render={<a href="/app" />}
           className="h-11 rounded-xl border-2 px-4 font-semibold"
         >

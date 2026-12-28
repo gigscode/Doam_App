@@ -57,14 +57,20 @@ function iso(value: string): string {
 
 type ItemRow = {
   id: string
-  list_id: string
+  list_id?: string
+  listId?: string
   text: string
   done: boolean
-  due_date: string | null
-  sort_order: number
-  completed_at: string | null
-  created_at: string
-  updated_at: string
+  due_date?: string | null
+  dueDate?: string | null
+  sort_order?: number
+  sortOrder?: number
+  completed_at?: string | null
+  completedAt?: string | null
+  created_at?: string
+  createdAt?: string
+  updated_at?: string
+  updatedAt?: string
 }
 
 type ListRow = {
@@ -105,16 +111,19 @@ type MemberRpcResult = {
 }
 
 function toItemDto(row: ItemRow): ItemDto {
+  const rawCreatedAt = row.created_at ?? row.createdAt ?? ''
+  const rawUpdatedAt = row.updated_at ?? row.updatedAt ?? ''
+  const rawCompletedAt = row.completed_at ?? row.completedAt ?? null
   return {
     id: row.id,
-    listId: row.list_id,
+    listId: row.list_id ?? row.listId ?? '',
     text: row.text,
     done: row.done,
-    dueDate: row.due_date,
-    sortOrder: Number(row.sort_order),
-    completedAt: row.completed_at ? iso(row.completed_at) : null,
-    createdAt: iso(row.created_at),
-    updatedAt: iso(row.updated_at),
+    dueDate: row.due_date ?? row.dueDate ?? null,
+    sortOrder: Number(row.sort_order ?? row.sortOrder ?? 0),
+    completedAt: rawCompletedAt ? iso(rawCompletedAt) : null,
+    createdAt: iso(rawCreatedAt),
+    updatedAt: iso(rawUpdatedAt),
   }
 }
 
