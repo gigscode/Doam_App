@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { KeyRoundIcon, TriangleAlertIcon } from 'lucide-react'
 import { describePasswordUpdateError } from '@/components/auth/auth-errors'
@@ -23,10 +23,12 @@ type FieldErrors = { password?: string; confirm?: string }
 
 type ResetPasswordFormProps = {
   configured: boolean
-  hasSession: boolean
+  // null means we detect client-side; true/false from server are still accepted.
+  hasSession: boolean | null
 }
 
-export function ResetPasswordForm({ configured, hasSession }: ResetPasswordFormProps) {
+export function ResetPasswordForm({ configured, hasSession: serverSession }: ResetPasswordFormProps) {
+  const [sessionReady, setSessionReady] = useState<boolean | null>(serverSession)
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [errors, setErrors] = useState<FieldErrors>({})
@@ -34,7 +36,54 @@ export function ResetPasswordForm({ configured, hasSession }: ResetPasswordFormP
   const [pending, setPending] = useState(false)
   const [done, setDone] = useState(false)
 
-  if (!hasSession) {
+  useEffect(() => {
+    // If the server already told us the session state, skip client detection.
+    if (serverSession !== null) return
+
+    const supabase = createClient()
+
+    // Check if there is already a recovery session active.
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session?.user) {
+        setSessionReady(true)
+      }
+    })
+
+    // Also listen for the PASSWORD_RECOVERY event which Supabase fires when
+    // the reset link is clicked and the token is exchanged in the browser.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setSessionReady(true)
+      }
+      // If the user somehow lands here without a recovery session, mark it false
+      // only after a short wait to let the PASSWORD_RECOVERY event arrive first.
+      if (event === 'SIGNED_OUT') {
+        setSessionReady(false)
+      }
+    })
+
+    // Give the PASSWORD_RECOVERY event 3 seconds to arrive before showing the error state.
+    const timeout = setTimeout(() => {
+      setSessionReady((current) => current ?? false)
+    }, 3000)
+
+    return () => {
+      subscription.unsubscribe()
+      clearTimeout(timeout)
+    }
+  }, [serverSession])
+
+  // Still waiting for the recovery session to arrive.
+  if (sessionReady === null) {
+    return (
+      <div className="flex flex-col items-center gap-4 py-8">
+        <Spinner className="size-8 text-primary" />
+        <p className="text-sm text-muted-foreground">Checking your reset link...</p>
+      </div>
+    )
+  }
+
+  if (!sessionReady) {
     return (
       <div className="flex flex-col gap-7">
         <header className="flex flex-col gap-3">
@@ -126,7 +175,7 @@ export function ResetPasswordForm({ configured, hasSession }: ResetPasswordFormP
       try {
         await supabase.auth.signOut({ scope: 'global' })
       } catch {
-        // The password is already saved; signing out is only housekeeping.
+        // Password already saved; signing out is housekeeping only.
       }
       setDone(true)
     } catch {

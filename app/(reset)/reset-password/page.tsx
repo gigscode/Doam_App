@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { ResetPasswordForm } from '@/components/auth/reset-password-form'
-import { getSessionUser } from '@/lib/session'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
 
 export const metadata: Metadata = {
@@ -8,9 +7,8 @@ export const metadata: Metadata = {
   description: 'Choose a new password for your Do Am account.',
 }
 
-export default async function ResetPasswordPage() {
-  const user = await getSessionUser()
-  return (
-    <ResetPasswordForm configured={isSupabaseConfigured()} hasSession={Boolean(user)} />
-  )
+// hasSession is now determined client-side via onAuthStateChange PASSWORD_RECOVERY event.
+// We always render the form and let the client detect the recovery session.
+export default function ResetPasswordPage() {
+  return <ResetPasswordForm configured={isSupabaseConfigured()} hasSession={null} />
 }
